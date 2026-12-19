@@ -49,6 +49,7 @@ final class LLMQueryRewriter(
     llmClient
       .complete(conversation, CompletionOptions(temperature = Some(0.0)))
       .map(_.content.trim)
+      .map(rewritten => if (rewritten.isEmpty) query else rewritten)
       .left
       .map { error =>
         ProcessingError(

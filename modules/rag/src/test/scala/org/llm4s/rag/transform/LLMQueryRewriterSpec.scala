@@ -115,6 +115,20 @@ class LLMQueryRewriterSpec extends AnyFlatSpec with Matchers {
     result shouldBe Right("rewritten query")
   }
 
+  it should "fall back to the original query when the model's reply is empty" in {
+    val rewriter = LLMQueryRewriter(new MockLLMClient(""))
+    val result   = rewriter.transform("how do I configure pgvector?")
+
+    result shouldBe Right("how do I configure pgvector?")
+  }
+
+  it should "fall back to the original query when the model's reply is whitespace only" in {
+    val rewriter = LLMQueryRewriter(new MockLLMClient("   \n\t  "))
+    val result   = rewriter.transform("how do I configure pgvector?")
+
+    result shouldBe Right("how do I configure pgvector?")
+  }
+
   it should "send user query as user message" in {
     val mock     = new MockLLMClient("rewritten")
     val rewriter = LLMQueryRewriter(mock)
